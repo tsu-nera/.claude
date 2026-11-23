@@ -50,8 +50,11 @@ pr=$(grep -oP '(gh\s+pr\s+merge|pr-land)\s+#?\K[0-9]+' <<<"$code" | head -1)
 [[ -n $pr ]] || deny "In an /issue-to-merge session, pass the PR number to gh pr merge / pr-land explicitly."
 repo_flag=$(grep -oP '(-R|--repo)[\s=]+\K\S+' <<<"$code" | head -1)
 cwd=$(jq -r '.cwd // empty' <<<"$input")
-view=$(cd "${cwd:-.}" && gh pr view "$pr" ${repo_flag:+-R "$repo_flag"} --json url,headRefOid 2>&1) \
-  || deny "require-merge-gate: could not read PR #$pr to check its approval: $view"
+# stderr stays out of $view: gh >= 2.105 prints agent hints there, which would break the jq parse below.
+view_err=$(mktemp)
+view=$(cd "${cwd:-.}" && gh pr view "$pr" ${repo_flag:+-R "$repo_flag"} --json url,headRefOid 2>"$view_err") \
+  || { msg=$(<"$view_err"); rm -f "$view_err"; deny "require-merge-gate: could not read PR #$pr to check its approval: $msg"; }
+rm -f "$view_err"
 slug=$(jq -r .url <<<"$view" | sed -E 's#https://github.com/([^/]+)/([^/]+)/pull/.*#\1_\2#')
 sha=$(jq -r .headRefOid <<<"$view")
 [[ -f $approved_dir/$slug-$pr-$sha ]] && exit 0
