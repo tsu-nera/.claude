@@ -46,6 +46,7 @@ td task view id:<id> --json | jq -c '{projectId,sectionId,labels}'   # 移動の
 
 - 複数件はループで回し、終わったら一覧を取り直して数を確かめる
 - `td task update --labels` は置き換え。足すときは今のラベルも並べる
-- 書き換え前にタスクを読む。description は「今の状態と参照情報」で上書きしてよい。経過は日付つきコメント（`td comment add id:<id> --content ...`）で積み、完了時もコメントしてから `td task complete`
+- 書き換え前にタスクを読む。description には状態の文章を書かない（会話をまたぐと更新されず古い状態を伝える）。経過がメール・LINE 等のスレッドにあるなら description はその参照先（Gmail threadId・`chat/<相手>/` 等）だけ。コメント（`td comment add id:<id> --content ...`）は他に残らない経過（電話・対面で決まったこと、進め方の案）だけで、スレッドの中身を写さない。完了時は結果を1行コメントしてから `td task complete`
+- 相手待ちは `waiting` ラベル＋題名「誰の何を待つか」＋期日＝次に確認する日。期日が来たらスレッドを読み、期日を延ばす・催促する・閉じるのどれか。待ちの間に自分がやること（郵送で届いた書類の返送など、メールに現れないもの）は別タスクにする
 - 削除・アーカイブは ask 設定。本人の指示があるときだけ
 - 検索は式を直接渡す: `td task list --filter '#<プロジェクト> & @<ラベル>' --json`
