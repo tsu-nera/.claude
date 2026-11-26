@@ -95,7 +95,7 @@ bodyのフォーマット:
   実装中に product/spec 判断が発生する余地を残さない（未確定の判断があるなら Issue 化前にユーザーと確定させる）。
 
 Acceptance Criteria の検証可能性（codex stop condition との整合）:
-- AC は **focused unit/regression test か typecheck で検証できる形**で書く
+- AC は **focused unit/regression test か typecheck で検証できる形**で書く。ただしテストを要求するのは repo のテスト方針（CLAUDE.md・ADR）が書くと定めた種類の失敗だけ。方針の外の AC（docs 更新・ファイル削除・CLI の挙動）は diff と1回の実行で確かめる形にし、テストファイルを要求しない。1 Issue で要求するテストは壊れると取り返せない2〜3件に絞る
 - live smoke・外部データ調査が必要な検証は blocking AC に混ぜず「## 検証」セクションへ分離する。
   codex が AC を literally 追って deep troubleshooting（LayerZeroScan / onchain receipt / market data 調査等）に
   滑り込むのを Issue 文面で防ぐ
