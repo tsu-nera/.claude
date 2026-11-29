@@ -26,7 +26,7 @@ if grep -qE '(^|[;&|(][[:space:]]*|^[[:space:]]*)gh[[:space:]]+issue[[:space:]]+
   cat >&2 <<'MSG'
 Raw `gh issue create` is blocked. Issue creation must go through the create-issue skill.
 
-1. File only what states a change target and Acceptance Criteria. Notes and "maybe later" go to memory/journal, not issues.
+1. File only what states a change target and Acceptance Criteria (or, only when the user explicitly asked, a discussion-pending draft). Notes go to memory/journal.
 2. Read ~/.claude/skills/create-issue/references/ready.md first.
 3. Create with:
    ~/.claude/bin/create-issue.sh --repo <owner/repo> --title "<title>" --body-file <path> --label <label>

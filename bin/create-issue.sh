@@ -3,10 +3,11 @@
 # Enforces mechanically what the create-issue skill asks for, so a skipped skill read still fails loudly.
 set -euo pipefail
 
-REPO="" TITLE="" BODY_FILE="" LABELS=()
+MODE="ready" REPO="" TITLE="" BODY_FILE="" LABELS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --mode) MODE="$2"; shift 2 ;;
     --repo) REPO="$2"; shift 2 ;;
     --title) TITLE="$2"; shift 2 ;;
     --body-file) BODY_FILE="$2"; shift 2 ;;
@@ -26,14 +27,25 @@ die() { echo "create-issue.sh: $1" >&2; exit 1; }
 
 has_label() { local l; for l in "${LABELS[@]}"; do [[ "$l" == "$1" ]] && return 0; done; return 1; }
 
-grep -q '^## Acceptance Criteria' "$BODY_FILE" || die "a '## Acceptance Criteria' section is required (an issue must state what to do)"
-grep -q '^## 変更対象' "$BODY_FILE" || die "a '## 変更対象' section is required (an issue must state what to do)"
-grep -q '^autopilot:' "$BODY_FILE" || die "an 'autopilot: ...' verdict line is required (see references/ready.md Step 4)"
-# autopilot marks an issue the unattended drain may pick in any order: it must never ride on an issue that
-# still names a blocker, or the queue stops being order-independent.
-if has_label autopilot && grep -qiE '(blocker|blocked by|待ち|依存)' "$BODY_FILE"; then
-  echo "create-issue.sh: WARNING: --label autopilot on a body mentioning a blocker. Confirm the queue stays order-independent." >&2
-fi
+case "$MODE" in
+  draft)
+    # draft is only for a discussion-pending idea the user explicitly asked to file (see the skill Step 0).
+    has_label inbox || die "draft mode requires --label inbox"
+    has_label autopilot && die "draft mode cannot carry --label autopilot (no AC to stop on)"
+    grep -q '^## 決めること' "$BODY_FILE" || die "draft mode requires a '## 決めること' section"
+    ;;
+  ready)
+    grep -q '^## Acceptance Criteria' "$BODY_FILE" || die "a '## Acceptance Criteria' section is required (an issue must state what to do)"
+    grep -q '^## 変更対象' "$BODY_FILE" || die "a '## 変更対象' section is required (an issue must state what to do)"
+    grep -q '^autopilot:' "$BODY_FILE" || die "an 'autopilot: ...' verdict line is required (see references/ready.md Step 4)"
+    # autopilot marks an issue the unattended drain may pick in any order: it must never ride on an issue that
+    # still names a blocker, or the queue stops being order-independent.
+    if has_label autopilot && grep -qiE '(blocker|blocked by|待ち|依存)' "$BODY_FILE"; then
+      echo "create-issue.sh: WARNING: --label autopilot on a body mentioning a blocker. Confirm the queue stays order-independent." >&2
+    fi
+    ;;
+  *) die "--mode must be 'ready' or 'draft'" ;;
+esac
 
 ARGS=(--repo "$REPO" --title "$TITLE" --body-file "$BODY_FILE")
 for l in "${LABELS[@]}"; do ARGS+=(--label "$l"); done
