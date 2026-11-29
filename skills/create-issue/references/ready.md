@@ -16,18 +16,6 @@
 
 なお、コーディング規約（コメント英語・`Number` 禁止 等）は Issue 本文に書かない。実装側（Claude / codex）がそれぞれ自分の環境で規約を保持する前提とする。
 
-## 引数パース
-
-`$ARGUMENTS` から以下を抽出:
-- `--repo=owner/repo`: リポジトリ（省略時は現在のリポジトリ）
-- `--label=<label>`: ラベル（省略時はなし、複数指定可）
-- それ以外のテキスト: Issueの内容に関する補足
-
-リポジトリが省略された場合:
-```bash
-gh repo view --json nameWithOwner -q .nameWithOwner
-```
-
 ## コンテキスト
 
 - 変更ファイル: !`git diff --name-only`
@@ -121,11 +109,7 @@ Acceptance Criteria の検証可能性（codex stop condition との整合）:
 
 ### Step 5: Issue作成
 
-```bash
-~/.claude/bin/create-issue.sh --repo <REPO> --title "<タイトル>" --body-file <path> --label <type> [--label autopilot] [--label urgent]
-```
-
-生 `gh issue create` は hook で deny される。`--body-file` 必須（本文をコマンドラインに埋めない）。
+SKILL.md のコマンドで作る（ラベルは type に加え、Step 4 の判定で `autopilot` / `urgent`）。
 
 ### Step 6: 完了報告
 
