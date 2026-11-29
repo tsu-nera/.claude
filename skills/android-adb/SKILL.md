@@ -32,7 +32,7 @@ description: adb で Android スマホを操作・調査する時の落とし穴
 
 - アプリが止まった理由は `dumpsys activity exit-info <pkg>`（`LOW_MEMORY`・`USER REQUESTED / remove task` など）。強制停止状態は `dumpsys package <pkg> | grep -o 'stopped=[a-z]*'`
 - 通知の中身は `dumpsys notification --noredact`
-- アプリ別の使用時間は `dumpsys usagestats` しかない。イベントは前日 00:00 以降しか残らないので、当日〜翌日に取る
+- アプリ別の使用時間は `dumpsys usagestats` しかない。1回ごとのイベントは前日 00:00 以降しか残らないが、`In-memory monthly/yearly stats` の区画にアプリごとの `totalTimeUsed`・`lastTimeUsed`・`appLaunchCount` が月・年単位で残る。`lastTimeUsed="1970-01-01..."` は期間中一度も使っていない
 - BT 機器の残量は `dumpsys bluetooth_manager`（Fast Pair 対応イヤホンは左・右・ケースが metadata に載る）
 
 ## 触ると壊れるもの
