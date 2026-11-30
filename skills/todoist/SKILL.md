@@ -50,3 +50,4 @@ td task view id:<id> --json | jq -c '{projectId,sectionId,labels}'   # 移動の
 - 相手待ちは `waiting` ラベル＋題名「誰の何を待つか」＋期日＝次に確認する日。期日が来たらスレッドを読み、期日を延ばす・催促する・閉じるのどれか。待ちの間に自分がやること（郵送で届いた書類の返送など、メールに現れないもの）は別タスクにする
 - 削除・アーカイブは ask 設定。本人の指示があるときだけ
 - 検索は式を直接渡す: `td task list --filter '#<プロジェクト> & @<ラベル>' --json`
+- 繰り返しの初回: `--due` は "starting" を解釈しない。`every! N` 等で作ってから `td task reschedule` で初回をずらす。`td task update --due "every 1st sat"` も初回が1か月先になるので reschedule で直す
