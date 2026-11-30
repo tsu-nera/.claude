@@ -27,6 +27,8 @@ Homebox の URL（`.../item/<uuid>`）が貼られたら、その uuid を `src/
 
 全部は入れない（本人が手間と感じる）。入れるのは、機器とつながる物・睡眠や体など計測データに効く物・毎日身につけて持ち歩く物。文房具・収納用品・消耗品は入れない。迷ったら本人に1行で聞く。
 
+保証（2026-11-26 決定）: 対象は 5,000円以上か PC・家電。本人は保証書かレシートの写真を貼るだけ（紙は封筒に放り込むだけで分類しない）。agent は保証期限を Homebox の `warrantyExpires`、種類（メーカー/店舗延長）を `warrantyDetails` に書く。CLI にコマンドは無いので `lib.inventory.homebox` の `_owned` → `_update_body` → `client.update_entity` で PUT し（全欄置き換えなので必ず `_update_body` 経由）、`homebox.py export` で items.csv を書き出す。価格など他の欄の後埋めも同じ手順。写真はスマホのブラウザから上げるとメモリ不足で落ちる（サーバに届かない）ので、LocalSend で iiyama の `~/Downloads` に受けて `POST /entities/<id>/attachments`（multipart: `file`、`type=receipt|warranty|photo`、`name`）で添付する。レシートは読んで購入先・品名を台帳と突き合わせる（本人の記憶違いがある）。
+
 ## 消耗品・購入履歴
 
 - 消耗品（補充する物）は Homebox に入れず `dailybuild-private/data/inventory/consumables.csv` 側。設計は試行中なので、書く前に dailybuild `docs/inventory.md` を読む。品目を足すのは `ssh vaio 'cd ~/repo/dailybuild && uv run scripts/consumables.py add <key> --name .. --category .. --unit ..'` の1回（pull・追記・画面の CSV 作り直し・commit・push まで）。Grafana は vaio の CSV を読むので、手元で書いても画面に出ない
@@ -61,4 +63,4 @@ uv run ~/repo/gtd/scripts/shopping/daiso.py '<共有文面か JAN>'
 - カテゴリは Homebox の親タグ、サブカテゴリはその子タグ。既存の名前を使い、増やすのは本人が決める
 - 服・靴・小物のサブカテゴリ: Google 商品カテゴリ日本語版の名前（トップス / アウター / パンツ・ズボン / ショートパンツ / 下着・靴下 / スポーツウェア / 靴 / ハンドバッグ・財布 / ファッション小物）。例外として `メガネ` だけ自前。自転車のグローブはファッション小物、ジャージはスポーツウェア。サイズ・色は `uniqlo.csv` 等から join する
 - 手放したら dispose。売値は `mercari.csv` 等にあるので写さない。過去に売った物を遡って入れない
-- 中古相場は実験中（2026-11-12〜）の任意項目。全部には入れず、本人が頼んだ物と手放す候補だけ `market` で入れる（相場は gtd の `scripts/shopping/price.py '<型番>' --min <下限>` の SOLD 中央値）。メンテナンス記録は「売却」「破棄」の予定（plan）だけに使う。期日は Todoist が持ち、売値は費用欄でなく dispose が売却欄へ入れる
+- 中古相場は実験中（2026-11-12〜）の任意項目。全部には入れず、本人が頼んだ物と手放す候補、**カテゴリ「本」は全部**（2026-11-26 決定）に `market <key> --query` で定期取得を付ける（本は `--exclude ''`。既定の除外語の「カバー」が本の出品名に当たる。相場は dailybuild の `scripts/price.py '<型番>' --min <下限>` の SOLD 中央値）。メンテナンス記録は「売却」「破棄」の予定（plan）だけに使う。期日は Todoist が持ち、売値は費用欄でなく dispose が売却欄へ入れる
