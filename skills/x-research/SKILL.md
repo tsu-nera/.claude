@@ -1,6 +1,6 @@
 ---
 skill: x-research
-description: X/Twitterの投稿を検索・取得する。x.com / twitter.com の投稿 URL が貼られて「読める？」「これは？」と聞かれた時（WebFetch は弾かれる）、障害・インシデント報告、技術トレンド、サービス状況確認で X を見る時に、WebFetch やブラウザを試す前に使う
+description: X/Twitter の投稿を検索・取得する。x.com / twitter.com の URL が貼られた時（WebFetch は弾かれる）や、X 上の投稿を調べる時に、WebFetch やブラウザを試す前に使う
 user-invocable: true
 allowed-tools: Bash, WebSearch
 ---
