@@ -1,13 +1,13 @@
 ---
 skill: x-research
-description: X/Twitterの投稿を検索・取得するリサーチスキル。障害調査、技術トレンド、サービス状況確認等に使用
+description: X/Twitterの投稿を検索・取得する。x.com / twitter.com の投稿 URL が貼られて「読める？」「これは？」と聞かれた時（WebFetch は弾かれる）、障害・インシデント報告、技術トレンド、サービス状況確認で X を見る時に、WebFetch やブラウザを試す前に使う
 user-invocable: true
 allowed-tools: Bash, WebSearch
 ---
 
 # X/Twitter Research Skill
 
-## 取得手段（2026-10-23 確認）
+## 取得手段（2026-10-23 確認、Jina は 2026-12-03 再確認）
 
 | 方法 | 結果 |
 |------|------|
