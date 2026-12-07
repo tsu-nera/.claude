@@ -1,6 +1,6 @@
 ---
 skill: issue-to-merge
-description: GitHub Issueを読み、設計→実装→PR作成→独立レビュー→mergeまで人間の確認なしで自走する。設計判断もすべて委任したい時に使う。実装後にPRをレビューしてから自分でmergeしたい時は /issue-to-pr を使うこと。
+description: GitHub Issue（または /task-to-merge が渡す Issue なしの仕様）を読み、設計→実装→PR作成→独立レビュー→mergeまで人間の確認なしで自走する。設計判断もすべて委任したい時に使う。実装後にPRをレビューしてから自分でmergeしたい時は /issue-to-pr を使うこと。
 user-invocable: true
 ---
 
@@ -11,12 +11,23 @@ GitHub Issueを入力に、設計→実装→PR作成→独立レビュー→mer
 
 ## 使い方
 `/issue-to-merge <issue番号>`
+`/issue-to-merge --spec <仕様本文>` — Issue を立てない仕様モード（`/task-to-merge` が呼ぶ）
+`/issue-to-merge --pr <PR番号>` — 仕様モードの PR を再開する
+
+## 仕様モードの差分
+
+Issue が無い代わりに、PR 本文の `## 仕様` 節（issue-to-pr が仕様本文をそのまま貼る）が Issue 本文の役をする。以下の手順の読み替えはこれだけ:
+- Issue 本文に書く `## 追加決定` → PR 本文に書く（merge-gate は Issue の無い PR を PR 本文と突き合わせる）
+- Issue へのコメント・`needs-answer` ラベル → PR に付ける
+- Phase 0 の再開は `--pr <PR番号>` で受ける
 
 ## 実行場所（対話セッションから起動された時だけ）
 
 無人 worker（system prompt に「無人の worker」とある）でなければ、着手前に autopilot スキルの1段目で行き先を決める。
 repo が `~/.claude/skills/autopilot/projects.conf` にあり、引数や会話に「ここで」が無く、iiyama でやる仕事に当たらなければ、
-実装せず `autopilot add <repo> <番号>` で積み、loop が止まっていれば `autopilot start <repo>`、`autopilot watch <repo>` を張って1行報告して終える。
+実装せず積み、loop が止まっていれば `autopilot start <repo>`、`autopilot watch <repo>` を張って1行報告して終える。
+積み方は Issue なら `autopilot add <repo> <番号>`、仕様モードなら `autopilot add <repo> "/issue-to-merge --spec <仕様本文>"`（本文ごと積む。iiyama のファイルパスは worker に無い）。
+vaio に届かない時だけここで実装し、その旨を1行報告する。
 
 ## /issue-to-pr との違い（軸は「難易度」ではなく「レビュー要否」）
 
@@ -53,9 +64,11 @@ Issue が複雑でも `/issue-to-merge` を使ってよい。複雑さは停止�
 - Issue のコメントを読む（`gh issue view <番号> --comments`）。最後の質問より後の回答を `## 追加決定` として Issue 本文に反映する
 - PR のブランチを worktree に checkout し、回答に沿って残りを実装・push して Phase 2 へ
 
+`--pr <PR番号>`（仕様モードの再開）は、PR のコメントの回答を PR 本文の `## 追加決定` に反映してから同じく再開する。
+
 ### Phase 1: PR作成
 
-`/issue-to-pr <issue番号> --autonomous` を Skill ツールで起動する。
+`/issue-to-pr <issue番号> --autonomous`（仕様モードは `/issue-to-pr --spec <仕様本文> --autonomous`）を Skill ツールで起動する。
 
 - `SPLIT_NEEDED` の報告 → このスキルを中断し、分割案を人間に提示して指示を待つ
 - PR作成成功 → PR番号を取得して Phase 2 へ

@@ -11,9 +11,10 @@ description: 対話なしで完結する仕事を iiyama（このPC）で回す�
 
 ## 振り分け（1段目）
 
-**worker**: 対話なしで最後まで終わる仕事（ready Issue の実装、`autopilot` ラベルの消化、単発の docs 更新）
-**iiyama**: 判断を挟む仕事、送金・deploy・本番サーバ操作、main 作業ツリーや submodule・`resources/` キャッシュに依存する作業、
-全走テストの計測を含む仕事（実行先が mouse か vaio か選べないため）
+境界は大きさではなく「誰がコードを書くか」。
+**worker**: agent に実装させる仕事はすべて（Issue は番号で、Issue の無いタスクは `/task-to-merge` で仕様にして積む）、`autopilot` ラベルの消化、単発の docs 更新
+**iiyama**: 対話中の自分がその場で書き終える変更（`/direct-commit`・`/pr-merge`）、判断を挟む仕事、送金・deploy・本番サーバ操作、main 作業ツリーや submodule・`resources/` キャッシュに依存する作業、
+全走テストの計測を含む仕事（実行先が mouse か vaio か選べないため）。vaio に届かない時も iiyama で実装し、そう1行報告する
 
 ユーザーが「iiyama で」と言えばそれに従う。「mouse で」「vaio で」は実行先を選べないので、worker に積む。行き先（iiyama か worker か。worker なら `ls`・`[start]` 通知に出る実行先）は積んだ後に1行で報告する。
 

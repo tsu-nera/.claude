@@ -1,6 +1,6 @@
 ---
 skill: issue-to-pr
-description: GitHub Issueを読み、設計→実装→PR作成まで一気通貫で実行する
+description: GitHub Issue（または Issue を立てない仕様テキスト）を読み、設計→実装→PR作成まで一気通貫で実行する
 user-invocable: true
 ---
 
@@ -11,6 +11,7 @@ GitHub Issueを入力に、調査→設計→実装→品質チェック→PR作
 
 ## 使い方
 `/issue-to-pr <issue番号>`
+`/issue-to-pr --spec <仕様本文>` — Issue を立てない仕様（`/task-to-merge` 経由）。以下の「Issue」「Issue本文」は仕様本文と読み替える。違うのは Phase 1 の読み込みと Phase 6 の PR 本文だけ
 
 複数セッションで同時実行しても安全（デフォルトでworktreeを使用するため）。
 
@@ -32,6 +33,8 @@ PR 作成には承認を求めず、作成まで自走して事後に報告す�
 ```bash
 gh issue view <番号>
 ```
+
+`--spec` なら `gh` は叩かず、引数の仕様本文をそのまま Issue 本文として扱う。
 
 **コメントはデフォルトでは読まない。** Issueのbodyに方針・AC・変更対象が整理されていることを前提とする。
 bodyに「コメントも参照」等の指示がある場合のみ `gh issue view <番号> --comments` を実行する。
@@ -268,8 +271,12 @@ EOF
 )"
 ```
 
+`--spec` では `Closes #` を書かない（commit・PR 本文とも）。
+
 #### PR作成
 PRのタイトル・本文は**日本語**で記述する。
+`--spec` では `Closes #<issue番号>` の代わりに `## 仕様` 節を置き、仕様本文を**一字も変えずに**貼る。
+merge-gate は Issue が無い PR をこの本文と突き合わせるので、要約・言い換えはレビューの基準をずらす。
 ```bash
 gh pr create --title "<日本語タイトル>" --body "$(cat <<'EOF'
 ## 概要
